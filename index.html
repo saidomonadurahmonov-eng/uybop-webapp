@@ -831,7 +831,11 @@ function deepLinkOch(){
     const s=String(tg.initDataUnsafe.start_param);
     if(s.charAt(0)==='p') pid=s.slice(1);
   }
-  if(pid && getP(pid)) openProduct(pid);
+  if(!pid) return;
+  if(getP(pid)){ openProduct(pid); return; }
+  // Variant havolasi (Meta katalogi har rangni alohida beradi): ota kartani ochib, o'sha variantni tanlaymiz
+  const ota=DATA.products.find(p=>p.variants&&p.variants.some(v=>v.id===pid));
+  if(ota){ openProduct(ota.id); mSelVar(pid); }
 }
 
 /* ---------- SAVAT ---------- */
