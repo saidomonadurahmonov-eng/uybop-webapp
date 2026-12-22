@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>UYBOP — Maishiy texnika do'koni</title>
+<meta name="description" content="UYBOP — Qo'qondagi maishiy texnika va uy-ro'zg'or buyumlari do'koni. Katalog, narxlar va onlayn buyurtma: olib ketish, taxi yoki BTS pochta orqali yetkazish.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UYBOP">
+<meta property="og:title" content="UYBOP — Maishiy texnika do'koni">
+<meta property="og:description" content="Katalog, narxlar va onlayn buyurtma. Qo'qon bo'ylab taxi, viloyatlarga BTS pochta.">
+<meta property="og:image" content="icon-512.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ef5da8">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -104,6 +110,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 
 /* Kabinet / Balans / Tarix */
 .panel{margin:12px 16px;background:var(--card);border-radius:14px;padding:16px}
+.gform label{display:block;font-size:12.5px;color:var(--hint);margin:10px 0 4px}
+.gform input,.gform textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;background:var(--card2);color:var(--text);outline:none;font-family:inherit}
+.gform input:focus,.gform textarea:focus{border-color:var(--accent)}
+.gform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.gform .xato{color:#ff8a8a;font-size:13px;margin-top:8px;min-height:1em}
+.linkbtn{background:none;border:none;color:var(--hint);text-decoration:underline;font-size:13px;cursor:pointer;margin-top:12px;width:100%}
 .panel h3{font-size:15px;margin-bottom:10px}
 .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(128,128,128,.12);font-size:14px}
 .row:last-child{border-bottom:none}
@@ -241,6 +253,8 @@ const API_ZAXIRA = 'https://uybop-production.up.railway.app';
 const tg = window.Telegram ? Telegram.WebApp : null;
 if (tg) { tg.ready(); tg.expand(); }
 const INIT = tg ? (tg.initData || '') : '';
+// Haqiqatan Telegram ichidami (oddiy brauzerda skript yuklansa ham platform 'unknown' bo'ladi)
+const IN_TG = !!(tg && tg.platform && tg.platform !== 'unknown');
 // Standalone APK/brauzer: Telegram-tasdiqlangan web-sessiya tokeni
 let SESS = (!INIT) ? (localStorage.getItem('uybop_ws') || '') : '';
 function hasAuth(){ return !!(INIT || SESS); }
@@ -311,6 +325,14 @@ const T = {
     reg_t:"Buyurtma berish uchun ro'yxatdan o'ting",
     reg_b:"Bu 30 soniya: botda <b>telefon raqamingizni</b> yuborasiz — buyurtmalaringiz shu raqamga bog'lanadi.<br>Savatingiz saqlanib qoladi.",
     reg_btn:"📱 Ro'yxatdan o'tish",
+    g_t:"📝 Buyurtma ma'lumotlari", g_b:"Ro'yxatdan o'tish shart emas — xodimimiz shu raqamga qo'ng'iroq qilib, buyurtmani tasdiqlaydi.",
+    g_ism:"Ismingiz", g_tel:"Telefon raqamingiz", g_manzil:"Shahar va manzil", g_manzil_p:"Masalan: Qo'qon, Navoiy ko'chasi 5",
+    g_izoh:"Izoh (ixtiyoriy)", g_yubor:"✅ Buyurtmani yuborish", g_yuborilmoqda:"⏳ Yuborilmoqda...",
+    g_tg:"Telegram orqali kirish (tarix va balans uchun)", g_orqaga:"↩️ Savatga qaytish",
+    g_xato_ism:"Ismingizni yozing.", g_xato_tel:"Telefon raqamini to'liq yozing: +998 90 123 45 67", g_xato_manzil:"Shahar yoki manzilni yozing.",
+    g_tarmoq:"Internet xatosi. Qayta urinib ko'ring yoki qo'ng'iroq qiling: +998 91 055-44-44",
+    tolov_h:"💳 To'lov usuli:", tolov_oddiy:"Odatdagidek (yuqoridagi tanlov bo'yicha)", tolov_nasiya:"Alif Nasiya — muddatli to'lov",
+    tolov_nasiya_i:"Xodim shartlarni telefonda aytadi",
   },
   ru: {
     top_h:"🔥 Избранное", kanal:"📢 Наш Telegram-канал — новинки и акции",
@@ -336,6 +358,14 @@ const T = {
     reg_t:"Зарегистрируйтесь, чтобы оформить заказ",
     reg_b:"Это 30 секунд: отправьте боту <b>номер телефона</b> — заказы привяжутся к нему.<br>Корзина сохранится.",
     reg_btn:"📱 Регистрация",
+    g_t:"📝 Данные для заказа", g_b:"Регистрация не нужна — наш сотрудник позвонит на этот номер и подтвердит заказ.",
+    g_ism:"Ваше имя", g_tel:"Номер телефона", g_manzil:"Город и адрес", g_manzil_p:"Например: Коканд, ул. Навои 5",
+    g_izoh:"Комментарий (необязательно)", g_yubor:"✅ Отправить заказ", g_yuborilmoqda:"⏳ Отправляем...",
+    g_tg:"Войти через Telegram (история и баланс)", g_orqaga:"↩️ Назад в корзину",
+    g_xato_ism:"Укажите имя.", g_xato_tel:"Укажите номер полностью: +998 90 123 45 67", g_xato_manzil:"Укажите город или адрес.",
+    g_tarmoq:"Ошибка сети. Повторите или позвоните: +998 91 055-44-44",
+    tolov_h:"💳 Способ оплаты:", tolov_oddiy:"Как обычно (по выбору выше)", tolov_nasiya:"Alif Nasiya — рассрочка",
+    tolov_nasiya_i:"Условия сотрудник скажет по телефону",
   },
 };
 const t = k => (T[LANG] && T[LANG][k]) || T.uz[k] || k;
@@ -411,6 +441,7 @@ async function load(){
     if(d && Array.isArray(d.products)) DATA = d;
     el('updated').textContent = 'Yangilangan: ' + (DATA.generated_at || '');
     if(DATA.authed){ await loadAuthedCatalog(); return; }
+    saytSozlama();
     await loadHidden();
     await loadOverrides();
     await loadFeatured();
@@ -934,12 +965,91 @@ async function checkout(){
       }
     }catch(e){ toast("Tармoq xatosi. Qayta urinib ko'ring."); }
     finally{ ordering = false; }
-  } else if(tg && tg.sendData){
+  } else if(IN_TG && tg.sendData){
     tg.sendData(JSON.stringify({v:1, items, delivery: delivMode}));
+  } else if(!DATA.authed && SAYT.buyurtma !== false){
+    showGuestForm();          // brauzerdagi sayt: Telegram'siz, telefon raqam bilan
   } else {
     toast('Buyurtma uchun avval Telegram orqali kiring.');
     switchView('profile');
   }
+}
+
+/* ---------- SAYT: Telegram'siz buyurtma (ism + telefon + manzil) ----------
+   Server: POST /api/sayt/buyurtma (uybop-bot/sayt_buyurtma.py). Narx serverda
+   qayta hisoblanadi; xodim mijozga qo'ng'iroq qilib tasdiqlaydi. */
+let SAYT = {buyurtma: true, nasiya: false};
+let tolovMode = '';
+function apiBase(){ return DATA.api_url || API_ZAXIRA; }
+async function saytSozlama(){
+  if(IN_TG) return;                      // Telegram ichida kerak emas
+  try{
+    const r = await fetch(apiBase() + '/api/sayt/sozlama');
+    if(r.ok) SAYT = Object.assign(SAYT, await r.json());
+  }catch(e){}
+}
+function telTozala(v){
+  let d = String(v||'').replace(/\D/g,'');
+  if(d.length===9) d = '998' + d;
+  return (d.length===12 && d.startsWith('998') && d[3]!=='0') ? d : '';
+}
+function tolovHtml(){
+  if(!SAYT.nasiya) return '';
+  const opt = (id, nom, izoh) => `
+    <div onclick="setTolov('${id}')" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;margin:6px 0;cursor:pointer;border:1.5px solid ${id===tolovMode?'var(--accent)':'var(--line)'};background:${id===tolovMode?'rgba(239,93,168,.12)':'var(--card2)'}">
+      <div style="width:18px;height:18px;flex:0 0 18px;border-radius:50%;border:2px solid ${id===tolovMode?'var(--accent)':'var(--hint)'};display:flex;align-items:center;justify-content:center">${id===tolovMode?'<div style="width:9px;height:9px;border-radius:50%;background:var(--accent)"></div>':''}</div>
+      <div><div style="font-weight:600;font-size:14px">${nom}</div>${izoh?`<div style="color:var(--hint);font-size:12px">${izoh}</div>`:''}</div>
+    </div>`;
+  return `<label>${t('tolov_h')}</label>` + opt('', t('tolov_oddiy'), '') + opt('nasiya', t('tolov_nasiya'), t('tolov_nasiya_i'));
+}
+function setTolov(id){ tolovMode=id; const b=el('tolovBox'); if(b) b.innerHTML=tolovHtml(); }
+function showGuestForm(){
+  const saq = (()=>{ try{ return JSON.parse(localStorage.getItem('uybop_mehmon')||'{}'); }catch(e){ return {}; } })();
+  el('cartBody').innerHTML = `
+    <div class="panel gform">
+      <h3 style="margin-bottom:6px">${t('g_t')}</h3>
+      <div style="color:var(--hint);font-size:13px;line-height:1.5">${t('g_b')}</div>
+      <label for="gIsm">${t('g_ism')}</label>
+      <input id="gIsm" autocomplete="name" maxlength="60" value="${esc(saq.name||'')}">
+      <label for="gTel">${t('g_tel')}</label>
+      <input id="gTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+998 90 123 45 67" value="${esc(saq.phone||'+998 ')}">
+      <label for="gManzil">${t('g_manzil')}</label>
+      <input id="gManzil" autocomplete="street-address" maxlength="160" placeholder="${esc(t('g_manzil_p'))}" value="${esc(saq.address||'')}">
+      <label for="gIzoh">${t('g_izoh')}</label>
+      <textarea id="gIzoh" rows="2" maxlength="300"></textarea>
+      <input class="hp" id="gWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div id="tolovBox">${tolovHtml()}</div>
+      <div class="xato" id="gXato"></div>
+      <button class="bigbtn" id="gBtn" onclick="guestOrder()">${t('g_yubor')}</button>
+      <button class="linkbtn" onclick="renderCart()">${t('g_orqaga')}</button>
+      <button class="linkbtn" onclick="webLogin(this)">📲 ${t('g_tg')}</button>
+    </div>`;
+}
+async function guestOrder(){
+  if(ordering) return;
+  const items = Object.values(cart).map(c=>({id:c.id,qty:c.qty}));
+  if(!items.length){ renderCart(); return; }
+  const name = el('gIsm').value.trim(), phone = el('gTel').value.trim(), address = el('gManzil').value.trim();
+  const xato = m => { el('gXato').textContent = m; };
+  if(name.length<2) return xato(t('g_xato_ism'));
+  if(!telTozala(phone)) return xato(t('g_xato_tel'));
+  if(address.length<3) return xato(t('g_xato_manzil'));
+  xato('');
+  try{ localStorage.setItem('uybop_mehmon', JSON.stringify({name, phone, address})); }catch(e){}
+  ordering = true;
+  const btn = el('gBtn'); const orig = btn.textContent; btn.textContent = t('g_yuborilmoqda'); btn.disabled = true;
+  try{
+    const r = await fetch(apiBase() + '/api/sayt/buyurtma', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({items, delivery: delivMode, payment: tolovMode,
+                            name, phone, address, comment: el('gIzoh').value.trim(),
+                            website: el('gWeb').value})
+    });
+    const d = await r.json();
+    if(d.ok){ cart = {}; updateBadge(); showOrderDone(d.text || "✅ Buyurtmangiz qabul qilindi!"); return; }
+    xato(d.text || t('g_tarmoq'));
+  }catch(e){ xato(t('g_tarmoq')); }
+  finally{ ordering = false; const b=el('gBtn'); if(b){ b.textContent = orig; b.disabled = false; } }
 }
 function showRegPanel(){
   el('cartBody').innerHTML = `
